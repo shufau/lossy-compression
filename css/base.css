@@ -1,0 +1,78 @@
+/*
+ * base.css：全站共用的底：文字、標題列、分頁、壓縮／解壓縮切換、頁面標題
+ * 顏色一律使用 theme.css 的變數。
+ */
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.6 "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--ink); color: var(--page); }
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 標題列：和網頁同色，只放標題與主題切換 ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px max(4vw, 16px);
+  border-bottom: 1px solid var(--line);
+}
+.site-name { font-size: 22px; font-weight: 700; }
+
+/* ---------- 照片與影片的分頁：放在標題列下方 ---------- */
+.site-nav { display: flex; padding: 0 max(4vw, 16px); border-bottom: 1px solid var(--line); }
+.site-nav a {
+  padding: 10px 28px 7px;
+  border-right: 1px solid var(--line);
+  border-bottom: 4px solid transparent;
+  color: var(--ink);
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+.site-nav a:first-child { border-left: 1px solid var(--line); }
+.site-nav a:hover { border-bottom-color: var(--line); }
+.site-nav a[aria-current] { border-bottom-color: var(--accent); }
+.site-nav b { display: block; font-size: 17px; }
+.site-nav small { color: var(--ink-soft); font-size: 13px; }
+
+/* 每一頁最上方：選擇壓縮或解壓縮 */
+.mode-switch { display: inline-flex; max-width: 100%; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.mode-switch a { padding: 9px 28px; color: var(--ink); line-height: 1.35; text-align: center; text-decoration: none; }
+.mode-switch a + a { border-left: 1px solid var(--line); }
+.mode-switch a:hover { color: var(--accent); }
+.mode-switch a:focus-visible { outline-offset: -3px; }
+.mode-switch b { display: block; font-size: 18px; }
+.mode-switch small { font-size: 13px; }
+.mode-switch a[aria-current] { background: var(--button); color: var(--on-button); }
+
+/* ---------- 頁面標題 ---------- */
+main > section { max-width: 1320px; margin: 0 auto; padding: 24px max(4vw, 16px) 56px; }
+h1 { font-size: 34px; line-height: 1.15; }
+.algorithm { margin: 6px 0 2px; color: var(--ink-soft); }
+.algorithm strong { color: var(--ink); }
+
+/* 支援的輸入格式：常駐在演算法說明下方的一行小字 */
+.format-line { margin-bottom: 18px; color: var(--accent); font-size: 14px; }
+
+/* 手機 */
+@media (max-width: 600px) {
+  h1 { font-size: 30px; }
+  .site-name { font-size: 20px; }
+  .site-nav a { flex: 1; padding: 8px 6px 5px; }
+  .mode-switch { display: flex; }
+  .mode-switch a { flex: 1; padding: 9px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

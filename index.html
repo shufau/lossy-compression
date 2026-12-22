@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>失真壓縮網站</title>
+  <meta name="claude:search" content="照片與影片的失真壓縮工具。拖曳上傳照片，用自製的 JPEG 演算法壓縮；拖曳上傳影片，用自製的 H.264 演算法壓縮。影片的聲音會一起保留。可以預覽原始檔、看壓縮比、壓縮率、失真率與 PSNR，並對比原始與壓縮後的檔案資訊、下載結果，照片與影片都能選擇壓縮或解壓縮。黑白為主，灰色分隔線，藍色按鈕與上傳區，有深色與淺色主題。">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/preview.css">
+  <link rel="stylesheet" href="css/results.css">
+</head>
+<body>
+  <!-- 最上方：只放標題與主題切換 -->
+  <header class="site-header">
+    <p class="site-name">失真壓縮網站</p>
+    <button id="theme-button" type="button">切換深色</button>
+  </header>
+
+  <!-- 標題列下方：先選照片或影片 -->
+  <nav class="site-nav" aria-label="功能">
+    <a id="link-photo" href="#photo"><b>照片</b><small>JPEG</small></a>
+    <a id="link-video" href="#video"><b>影片</b><small>H.264</small></a>
+  </nav>
+
+  <main>
+    <!-- ==================== 照片 ==================== -->
+    <section id="page-photo">
+      <!-- 選擇要壓縮還是解壓縮 -->
+      <nav class="mode-switch" aria-label="照片要做什麼">
+        <a id="mode-photo" href="#photo"><b>壓縮</b><small>原圖變成 .jpg</small></a>
+        <a id="mode-photo-unpack" href="#photo-unpack"><b>解壓縮</b><small>.jpg 還原成圖片</small></a>
+      </nav>
+
+      <!-- 照片：壓縮 -->
+      <div id="view-photo">
+        <h1>照片壓縮</h1>
+        <p class="algorithm">使用的演算法：<strong>JPEG</strong>（轉換編碼：DCT、量化、霍夫曼編碼）</p>
+        <p class="format-line">支援格式：JPG、PNG、WebP、AVIF、GIF、BMP（不支援 HEIC、TIFF；GIF 動圖只取第一張畫面）</p>
+
+        <div class="workspace">
+          <div>
+            <div class="stage" id="photo-stage">
+              <input class="file-input" id="photo-input" type="file" accept="image/*" aria-label="選擇照片">
+              <div class="drop" id="photo-drop">
+                <canvas id="photo-art" aria-hidden="true"></canvas>
+                <div class="drop-card">
+                  <h2>把照片拖曳到這裡</h2>
+                  <p>檔案只在你的瀏覽器裡處理，不會上傳。</p>
+                  <div class="drop-actions">
+                    <label class="file-button primary" for="photo-input">選擇照片</label>
+                    <button id="photo-sample" type="button">使用範例照片</button>
+                  </div>
+                </div>
+              </div>
+              <div id="photo-viewer" hidden>
+                <div class="viewer-bar">
+                  <div class="view-tabs" id="photo-views" role="group" aria-label="檢視方式">
+                    <button type="button" value="original">原圖</button>
+                    <button type="button" value="restored">壓縮後</button>
+                    <button type="button" value="compare">左右對照</button>
+                    <button type="button" value="error">誤差圖（放大 8 倍）</button>
+                  </div>
+                  <button id="photo-replace" type="button">換一張</button>
+                </div>
+                <div class="frame" id="photo-frame">
+                  <div class="canvas-stack">
+                    <canvas id="photo-original"></canvas>
+                    <canvas id="photo-restored" hidden></canvas>
+                    <canvas id="photo-error" hidden></canvas>
+                    <span id="photo-line"></span>
+                  </div>
+                </div>
+                <label class="divider-row" id="photo-divider-row" hidden>
+                  <span>原圖</span>
+                  <input id="photo-divider" type="range" min="0" max="100" value="50" aria-label="分隔線位置">
+                  <span>壓縮後</span>
+                </label>
+                <p class="caption" id="photo-caption"></p>
+              </div>
+            </div>
+            <p class="status" id="photo-status" role="status" hidden></p>
+          </div>
+
+          <form class="settings" id="photo-form">
+            <div>
+              <label for="photo-quality">品質 <output id="photo-quality-value">60</output></label>
+              <input id="photo-quality" type="range" min="1" max="100" value="60">
+              <p class="hint">越低檔案越小，失真越大。</p>
+            </div>
+            <label>顏色解析度
+              <select id="photo-chroma">
+                <option value="half">縮小一半（4:2:0）</option>
+                <option value="full">完整保留（4:4:4）</option>
+              </select>
+            </label>
+            <label>輸出大小（長邊）
+              <select id="photo-size">
+                <option value="0">原尺寸</option>
+                <option value="3840">最長 3840 像素</option>
+                <option value="1920">最長 1920 像素</option>
+                <option value="1080">最長 1080 像素</option>
+              </select>
+            </label>
+            <button class="primary" id="photo-start" type="submit" disabled>壓縮照片</button>
+          </form>
+        </div>
+
+        <div class="results" id="photo-results" hidden>
+          <div class="results-bar">
+            <h2>壓縮結果</h2>
+            <div class="results-actions">
+              <button id="photo-to-unpack" type="button">拿去解壓縮</button>
+              <button class="primary" id="photo-download" type="button">下載壓縮檔（.jpg）</button>
+            </div>
+          </div>
+          <dl class="boxes">
+            <div><dt>壓縮比</dt><dd id="photo-ratio"></dd><dd class="hint" id="photo-ratio-note"></dd></div>
+            <div><dt>壓縮率</dt><dd id="photo-rate"></dd><dd class="hint" id="photo-rate-note"></dd></div>
+            <div><dt>失真率</dt><dd class="loss" id="photo-distortion"></dd><dd class="hint">解壓縮後與原始資料的差異程度，越低越好</dd></div>
+            <div><dt>PSNR</dt><dd id="photo-psnr"></dd><dd class="hint">越高越接近原始畫面，35 dB 以上通常不易察覺</dd></div>
+            <div><dt>MSE 均方誤差</dt><dd id="photo-mse"></dd><dd class="hint">每個樣本誤差平方的平均，越低越好</dd></div>
+            <div><dt>SNR 訊噪比</dt><dd id="photo-snr"></dd><dd class="hint">訊號比誤差大多少，越高越好</dd></div>
+            <div><dt>歸零的係數</dt><dd id="photo-zero"></dd><dd class="hint">量化後變成 0、幾乎不用存的比例</dd></div>
+            <div><dt>壓縮時間</dt><dd id="photo-time"></dd><dd class="hint">依電腦速度而定</dd></div>
+          </dl>
+        </div>
+
+        <details class="results compare" id="photo-info" open hidden>
+          <summary><h2>原始檔案與壓縮後的對比</h2></summary>
+          <div class="size-bars" id="photo-bars" hidden>
+            <p id="photo-before-label">原始檔案</p>
+            <div class="bar"><i id="photo-before-bar"></i><b id="photo-before-size"></b></div>
+            <p>壓縮後</p>
+            <div class="bar after"><i id="photo-after-bar"></i><b id="photo-after-size"></b></div>
+          </div>
+          <div class="file-cards">
+            <section>
+              <header>
+                <h3>原始檔案</h3>
+                <p class="file-name" id="photo-before-name"></p>
+              </header>
+              <dl id="photo-before-items"></dl>
+            </section>
+            <section class="after-file">
+              <header>
+                <h3>壓縮後</h3>
+                <p class="file-name" id="photo-after-name"></p>
+              </header>
+              <p class="hint" id="photo-waiting">按下壓縮後，結果會顯示在這裡。</p>
+              <dl id="photo-after-items" hidden></dl>
+            </section>
+          </div>
+        </details>
+
+        <h2 class="steps-title">照片經過的四個步驟</h2>
+        <ol class="steps">
+            <li>
+              <h3>1. 色彩轉換</h3>
+              <p>把 RGB 換成亮度 Y 與顏色 Cb、Cr。人眼對顏色較遲鈍，所以顏色可以縮小一半再存。</p>
+              <p class="measured" id="photo-step-1"></p>
+            </li>
+            <li>
+              <h3>2. DCT 轉換</h3>
+              <p>切成 8x8 方塊，改寫成 64 種粗細紋理各要多少。</p>
+              <p class="measured" id="photo-step-2"></p>
+            </li>
+            <li class="lossy">
+              <h3>3. 量化（失真主要在這裡）</h3>
+              <p>每個係數除以量化值再四捨五入，看不太出來的細紋理會變成 0。</p>
+              <p class="measured" id="photo-step-3"></p>
+            </li>
+            <li>
+              <h3>4. 熵編碼</h3>
+              <p>平均亮度只存和前一塊的差（DPCM），再用霍夫曼編碼寫成位元。這一步不失真。</p>
+              <p class="measured" id="photo-step-4"></p>
+            </li>
+        </ol>
+      </div>
+
+      <!-- 照片：解壓縮 -->
+      <div id="view-photo-unpack" hidden>
+        <h1>照片解壓縮</h1>
+        <p class="algorithm">使用的演算法：<strong>JPEG</strong>（自製解碼器，把壓縮檔還原成像素）</p>
+        <p class="format-line">支援格式：JPG（Baseline，不支援漸進式 Progressive）</p>
+
+        <div class="stage" id="photo-unpack-stage">
+          <input class="file-input" id="photo-unpack-input" type="file" accept=".jpg,.jpeg,image/jpeg" aria-label="選擇要解壓縮的照片">
+          <div class="drop" id="photo-unpack-drop">
+            <canvas id="photo-unpack-art" aria-hidden="true"></canvas>
+            <div class="drop-card">
+              <h2>把 .jpg 檔拖曳到這裡</h2>
+              <p>檔案只在你的瀏覽器裡處理，不會上傳。</p>
+              <div class="drop-actions">
+                <label class="file-button primary" for="photo-unpack-input">選擇壓縮檔</label>
+              </div>
+            </div>
+          </div>
+          <div id="photo-unpack-viewer" hidden>
+            <div class="viewer-bar">
+              <button id="photo-unpack-replace" type="button">換一張</button>
+            </div>
+            <div class="frame"><canvas id="photo-unpack-canvas"></canvas></div>
+            <p class="caption" id="photo-unpack-caption"></p>
+          </div>
+        </div>
+        <p class="status" id="photo-unpack-status" role="status" hidden></p>
+
+        <div class="results" id="photo-unpack-results" hidden>
+          <div class="results-bar">
+            <h2>解壓縮結果</h2>
+            <div class="results-actions">
+              <button class="primary" id="photo-unpack-download" type="button">下載還原圖片（.png）</button>
+            </div>
+          </div>
+          <dl class="boxes">
+            <div><dt>壓縮檔大小</dt><dd id="photo-unpack-before"></dd><dd class="hint">你上傳的 .jpg</dd></div>
+            <div><dt>還原後大小</dt><dd id="photo-unpack-after"></dd><dd class="hint">未壓縮的 RGB，每個像素 3 bytes</dd></div>
+            <div><dt>放大倍數</dt><dd id="photo-unpack-grow"></dd><dd class="hint">還原後 ÷ 壓縮檔</dd></div>
+            <div><dt>解壓縮時間</dt><dd id="photo-unpack-time"></dd><dd class="hint">依電腦速度而定</dd></div>
+          </dl>
+        </div>
+
+        <h2 class="steps-title">解壓縮是把步驟倒過來走</h2>
+        <ol class="steps">
+          <li><h3>1. 反熵編碼</h3><p>用霍夫曼表把位元讀回量化後的數字，和壓縮時完全相同。</p></li>
+          <li class="lossy"><h3>2. 反量化</h3><p>乘回量化值。當初四捨五入掉的部分救不回來，所以仍然有失真。</p></li>
+          <li><h3>3. 反 DCT</h3><p>把 64 種紋理的份量加總，變回 8x8 像素。</p></li>
+          <li><h3>4. 轉回 RGB</h3><p>把縮小的顏色放大回來，再從亮度與顏色換回 RGB。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== 影片 ==================== -->
+    <section id="page-video" hidden>
+      <!-- 選擇要壓縮還是解壓縮 -->
+      <nav class="mode-switch" aria-label="影片要做什麼">
+        <a id="mode-video" href="#video"><b>壓縮</b><small>原影片變成 .mp4</small></a>
+        <a id="mode-video-unpack" href="#video-unpack"><b>解壓縮</b><small>.mp4 還原成畫面</small></a>
+      </nav>
+
+      <!-- 影片：壓縮 -->
+      <div id="view-video">
+        <h1>影片壓縮</h1>
+        <p class="algorithm">使用的演算法：<strong>H.264</strong>（預測編碼：動態補償、整數 DCT、量化、CAVLC）</p>
+        <p class="format-line">支援格式：MP4、MOV、WebM、MKV（編碼須為 H.264、VP8、VP9 或 AV1）</p>
+
+        <div class="workspace">
+          <div>
+            <div class="stage" id="video-stage">
+              <input class="file-input" id="video-input" type="file" accept="video/*" aria-label="選擇影片">
+              <div class="drop" id="video-drop">
+                <canvas id="video-art" aria-hidden="true"></canvas>
+                <div class="drop-card">
+                  <h2>把影片拖曳到這裡</h2>
+                  <p>檔案只在你的瀏覽器裡處理，不會上傳。</p>
+                  <div class="drop-actions">
+                    <label class="file-button primary" for="video-input">選擇影片</label>
+                    <button id="video-sample" type="button">使用範例影片</button>
+                  </div>
+                </div>
+              </div>
+              <div id="video-viewer" hidden>
+                <div class="viewer-bar">
+                  <div class="view-tabs" id="video-views" role="group" aria-label="檢視方式">
+                    <button type="button" value="original">原影片</button>
+                    <button type="button" value="restored">壓縮後</button>
+                    <button type="button" value="both">兩邊一起</button>
+                  </div>
+                  <button id="video-replace" type="button">換一支</button>
+                </div>
+                <div class="video-pair" id="video-pair">
+                  <figure id="video-before">
+                    <figcaption>原影片</figcaption>
+                    <video id="video-original" controls playsinline></video>
+                  </figure>
+                  <figure id="video-after" hidden>
+                    <figcaption>壓縮後</figcaption>
+                    <video id="video-restored" controls playsinline></video>
+                  </figure>
+                </div>
+                <div class="sound-row">
+                  <button id="video-play" type="button" hidden>同時播放</button>
+                  <label class="volume" id="video-volume-row" hidden>
+                    <span>音量</span>
+                    <input id="video-volume" type="range" min="0" max="100" value="100" aria-label="音量">
+                    <span class="volume-value" id="video-volume-value">100%</span>
+                  </label>
+                </div>
+                <p class="caption" id="video-caption"></p>
+              </div>
+            </div>
+            <p class="status" id="video-status" role="status" hidden></p>
+          </div>
+
+          <form class="settings" id="video-form">
+            <fieldset id="video-settings">
+              <div>
+                <label for="video-qp">壓縮強度 QP <output id="video-qp-value">28</output></label>
+                <input id="video-qp" type="range" min="16" max="44" value="28">
+                <p class="hint">越高檔案越小，失真越大。</p>
+              </div>
+              <div class="pair">
+                <label>短邊上限
+                  <select id="video-size">
+                    <option value="240">240</option>
+                    <option value="360" selected>360</option>
+                    <option value="480">480</option>
+                    <option value="720">720</option>
+                    <option value="0">原尺寸</option>
+                  </select>
+                </label>
+                <label>每秒幀數
+                  <select id="video-fps">
+                    <option value="15">15</option>
+                    <option value="24">24</option>
+                    <option value="30" selected>30</option>
+                    <option value="60">60</option>
+                  </select>
+                </label>
+              </div>
+              <div class="pair">
+                <label>開始（秒）
+                  <input id="video-from" type="number" min="0" step="any" value="0">
+                </label>
+                <label>長度（秒）
+                  <input id="video-length" type="number" min="0.1" step="any" value="10">
+                </label>
+              </div>
+              <p class="hint" id="video-plan">尺寸越大、長度越長，等待越久。</p>
+            </fieldset>
+            <div id="video-progress-row" hidden>
+              <progress id="video-progress" value="0" max="1" aria-label="壓縮進度"></progress>
+              <p class="hint" id="video-progress-text"></p>
+            </div>
+            <button class="primary" id="video-start" type="submit" disabled>壓縮影片</button>
+            <button id="video-cancel" type="button" hidden>取消</button>
+            <p class="hint" id="video-sound-note">聲音會直接複製，不重新壓縮。</p>
+          </form>
+        </div>
+
+        <div class="results" id="video-results" hidden>
+          <div class="results-bar">
+            <h2>壓縮結果</h2>
+            <div class="results-actions">
+              <button id="video-to-unpack" type="button">拿去解壓縮</button>
+              <button class="primary" id="video-download" type="button">下載壓縮檔（.mp4）</button>
+            </div>
+          </div>
+          <p class="hint size-note" id="video-size-note"></p>
+          <dl class="boxes">
+            <div><dt>壓縮比</dt><dd id="video-ratio"></dd><dd class="hint" id="video-ratio-note"></dd></div>
+            <div><dt>壓縮率</dt><dd id="video-rate"></dd><dd class="hint" id="video-rate-note"></dd></div>
+            <div><dt>失真率（亮度）</dt><dd class="loss" id="video-distortion"></dd><dd class="hint">解壓縮後與原始資料的差異程度，越低越好</dd></div>
+            <div><dt>PSNR（亮度）</dt><dd id="video-psnr"></dd><dd class="hint">越高越接近原始畫面，35 dB 以上通常不易察覺</dd></div>
+            <div><dt>MSE 均方誤差</dt><dd id="video-mse"></dd><dd class="hint">每個樣本誤差平方的平均，越低越好</dd></div>
+            <div><dt>SNR 訊噪比</dt><dd id="video-snr"></dd><dd class="hint">訊號比誤差大多少，越高越好</dd></div>
+            <div><dt>I 幀 / P 幀</dt><dd id="video-types"></dd><dd class="hint">I 幀獨立壓縮，P 幀參考前一幀</dd></div>
+            <div><dt>壓縮時間</dt><dd id="video-time"></dd><dd class="hint">依電腦速度而定</dd></div>
+          </dl>
+        </div>
+
+        <details class="results compare" id="video-info" open hidden>
+          <summary><h2>原始檔案與壓縮後的對比</h2></summary>
+          <div class="size-bars" id="video-bars" hidden>
+            <p id="video-before-label">原始檔案</p>
+            <div class="bar"><i id="video-before-bar"></i><b id="video-before-size"></b></div>
+            <p>壓縮後</p>
+            <div class="bar after"><i id="video-after-bar"></i><b id="video-after-size"></b></div>
+          </div>
+          <div class="file-cards">
+            <section>
+              <header>
+                <h3>原始檔案</h3>
+                <p class="file-name" id="video-before-name"></p>
+              </header>
+              <dl id="video-before-items"></dl>
+            </section>
+            <section class="after-file">
+              <header>
+                <h3>壓縮後</h3>
+                <p class="file-name" id="video-after-name"></p>
+              </header>
+              <p class="hint" id="video-waiting">按下壓縮後，結果會顯示在這裡。</p>
+              <dl id="video-after-items" hidden></dl>
+            </section>
+          </div>
+        </details>
+
+        <h2 class="steps-title">影片經過的四個步驟</h2>
+        <ol class="steps">
+            <li>
+              <h3>1. 預測</h3>
+              <p>靜止或移動的區塊從前一幀搬過來（動態補償），新出現的畫面用旁邊的像素猜（幀內預測）。</p>
+              <p class="measured" id="video-step-1"></p>
+            </li>
+            <li>
+              <h3>2. 整數 DCT</h3>
+              <p>猜錯的部分叫殘差，切成 4x4 方塊做轉換。</p>
+              <p class="measured" id="video-step-2"></p>
+            </li>
+            <li class="lossy">
+              <h3>3. 量化（失真主要在這裡）</h3>
+              <p>依照 QP 捨去殘差的細節。QP 每增加 6，除數變成 2 倍。</p>
+              <p class="measured" id="video-step-3"></p>
+            </li>
+            <li>
+              <h3>4. 熵編碼</h3>
+              <p>用 CAVLC 把剩下的數字寫成位元，再裝進 MP4。這一步不失真。</p>
+              <p class="measured" id="video-step-4"></p>
+            </li>
+        </ol>
+      </div>
+
+      <!-- 影片：解壓縮 -->
+      <div id="view-video-unpack" hidden>
+        <h1>影片解壓縮</h1>
+        <p class="algorithm">使用的演算法：<strong>H.264</strong>（自製解碼器，把壓縮檔還原成像素）</p>
+        <p class="format-line">支援格式：MP4（由本網站壓縮的 H.264 影片）</p>
+
+        <div class="stage" id="video-unpack-stage">
+          <input class="file-input" id="video-unpack-input" type="file" accept=".mp4,video/mp4" aria-label="選擇要解壓縮的影片">
+          <div class="drop" id="video-unpack-drop">
+            <canvas id="video-unpack-art" aria-hidden="true"></canvas>
+            <div class="drop-card">
+              <h2>把 .mp4 檔拖曳到這裡</h2>
+              <p>檔案只在你的瀏覽器裡處理，不會上傳。</p>
+              <div class="drop-actions">
+                <label class="file-button primary" for="video-unpack-input">選擇壓縮檔</label>
+              </div>
+            </div>
+          </div>
+          <div id="video-unpack-viewer" hidden>
+            <div class="viewer-bar">
+              <button id="video-unpack-replace" type="button">換一支</button>
+            </div>
+            <div class="frame"><canvas id="video-unpack-canvas"></canvas></div>
+            <div class="player">
+              <button id="video-unpack-play" type="button">播放</button>
+              <input id="video-unpack-seek" type="range" min="0" max="0" value="0" aria-label="播放位置">
+              <span id="video-unpack-frame"></span>
+            </div>
+            <div class="sound-row">
+              <label class="volume" id="video-unpack-volume-row" hidden>
+                <span>音量</span>
+                <input id="video-unpack-volume" type="range" min="0" max="100" value="100" aria-label="音量">
+                <span class="volume-value" id="video-unpack-volume-value">100%</span>
+              </label>
+            </div>
+            <p class="caption" id="video-unpack-caption"></p>
+          </div>
+        </div>
+        <div id="video-unpack-progress-row" hidden>
+          <progress id="video-unpack-progress" value="0" max="1" aria-label="解壓縮進度"></progress>
+        </div>
+        <p class="status" id="video-unpack-status" role="status" hidden></p>
+
+        <div class="results" id="video-unpack-results" hidden>
+          <div class="results-bar">
+            <h2>解壓縮結果</h2>
+            <div class="results-actions">
+              <button class="primary" id="video-unpack-download" type="button">下載還原影片（.avi）</button>
+            </div>
+          </div>
+          <dl class="boxes">
+            <div><dt>壓縮檔大小</dt><dd id="video-unpack-before"></dd><dd class="hint">你上傳的 .mp4</dd></div>
+            <div><dt>還原後大小</dt><dd id="video-unpack-after"></dd><dd class="hint" id="video-unpack-after-note"></dd></div>
+            <div><dt>放大倍數</dt><dd id="video-unpack-grow"></dd><dd class="hint">還原後 ÷ 壓縮檔</dd></div>
+            <div><dt>解壓縮時間</dt><dd id="video-unpack-time"></dd><dd class="hint">依電腦速度而定</dd></div>
+          </dl>
+        </div>
+
+        <h2 class="steps-title">解壓縮是把步驟倒過來走</h2>
+        <ol class="steps">
+          <li><h3>1. 反熵編碼</h3><p>用 CAVLC 讀回移動向量與量化後的數字，和壓縮時完全相同。</p></li>
+          <li class="lossy"><h3>2. 反量化</h3><p>乘回量化值。當初捨去的部分救不回來，所以仍然有失真。</p></li>
+          <li><h3>3. 反整數 DCT</h3><p>把紋理的份量變回殘差，也就是當初猜錯的部分。</p></li>
+          <li><h3>4. 加上預測</h3><p>從前一幀或旁邊的像素做出同樣的預測，加上殘差，再抹平方塊邊界。</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- 先載入演算法，再載入網頁互動。演算法檔案不會碰到任何網頁元素。 -->
+  <!-- 共用工具 -->
+  <script src="js/common/bit-stream.js"></script>
+  <script src="js/common/quality-metrics.js"></script>
+  <!-- 照片演算法 JPEG：壓縮與解壓縮共用 -->
+  <script src="js/jpeg/shared/jpeg-tables.js"></script>
+  <script src="js/jpeg/shared/jpeg-color.js"></script>
+  <script src="js/jpeg/shared/jpeg-dct.js"></script>
+  <script src="js/jpeg/shared/jpeg-quantize.js"></script>
+  <script src="js/jpeg/shared/jpeg-huffman.js"></script>
+  <!-- 照片演算法 JPEG：壓縮 -->
+  <script src="js/jpeg/encode/jpeg-symbols.js"></script>
+  <script src="js/jpeg/encode/jpeg-file-header.js"></script>
+  <script src="js/jpeg/encode/jpeg-encoder.js"></script>
+  <!-- 照片演算法 JPEG：解壓縮 -->
+  <script src="js/jpeg/decode/jpeg-header-reader.js"></script>
+  <script src="js/jpeg/decode/jpeg-scan-reader.js"></script>
+  <script src="js/jpeg/decode/jpeg-decoder.js"></script>
+  <!-- 影片演算法 H.264：壓縮與解壓縮共用 -->
+  <script src="js/h264/shared/h264-tables.js"></script>
+  <script src="js/h264/shared/h264-picture.js"></script>
+  <script src="js/h264/shared/h264-color.js"></script>
+  <script src="js/h264/shared/h264-intra16.js"></script>
+  <script src="js/h264/shared/h264-intra4.js"></script>
+  <script src="js/h264/shared/h264-motion-compensate.js"></script>
+  <script src="js/h264/shared/h264-motion-guess.js"></script>
+  <script src="js/h264/shared/h264-transform.js"></script>
+  <script src="js/h264/shared/h264-quantize.js"></script>
+  <script src="js/h264/shared/h264-reconstruct.js"></script>
+  <script src="js/h264/shared/h264-golomb.js"></script>
+  <script src="js/h264/shared/h264-cavlc.js"></script>
+  <script src="js/h264/shared/h264-residual-order.js"></script>
+  <script src="js/h264/shared/h264-nal.js"></script>
+  <script src="js/h264/shared/h264-deblock.js"></script>
+  <!-- 影片演算法 H.264：壓縮 -->
+  <script src="js/h264/encode/h264-motion-search.js"></script>
+  <script src="js/h264/encode/h264-encode-residual.js"></script>
+  <script src="js/h264/encode/h264-encode-intra.js"></script>
+  <script src="js/h264/encode/h264-encode-inter.js"></script>
+  <script src="js/h264/encode/h264-write-headers.js"></script>
+  <script src="js/h264/encode/h264-write-macroblock.js"></script>
+  <script src="js/h264/encode/h264-encoder.js"></script>
+  <!-- 影片演算法 H.264：解壓縮 -->
+  <script src="js/h264/decode/h264-read-headers.js"></script>
+  <script src="js/h264/decode/h264-read-macroblock.js"></script>
+  <script src="js/h264/decode/h264-decoder.js"></script>
+  <!-- MP4 檔案 -->
+  <script src="js/mp4/mp4-boxes.js"></script>
+  <script src="js/mp4/mp4-writer.js"></script>
+  <script src="js/mp4/mp4-reader.js"></script>
+  <!-- 聲音 -->
+  <script src="js/audio/audio-copy.js"></script>
+  <script src="js/audio/audio-from-mp4.js"></script>
+  <script src="js/audio/audio-from-mkv.js"></script>
+  <script src="js/audio/audio-decode.js"></script>
+  <!-- 下載用的檔案格式：PNG、AVI -->
+  <script src="js/export/png-writer.js"></script>
+  <script src="js/export/avi-writer.js"></script>
+  <!-- 網頁互動：共用 -->
+  <script src="js/ui/shared/page-tools.js"></script>
+  <script src="js/ui/shared/file-tools.js"></script>
+  <script src="js/ui/shared/result-boxes.js"></script>
+  <script src="js/ui/shared/theme.js"></script>
+  <script src="js/ui/shared/drop-art.js"></script>
+  <script src="js/ui/shared/samples.js"></script>
+  <script src="js/ui/shared/views.js"></script>
+  <!-- 網頁互動：照片 -->
+  <script src="js/ui/photo/photo-view.js"></script>
+  <script src="js/ui/photo/photo-results.js"></script>
+  <script src="js/ui/photo/photo-compress.js"></script>
+  <script src="js/ui/photo/photo-page.js"></script>
+  <script src="js/ui/photo/photo-unpack.js"></script>
+  <!-- 網頁互動：影片 -->
+  <script src="js/ui/video/video-frames.js"></script>
+  <script src="js/ui/video/video-compress.js"></script>
+  <script src="js/ui/video/video-player.js"></script>
+  <script src="js/ui/video/video-results.js"></script>
+  <script src="js/ui/video/video-page.js"></script>
+  <script src="js/ui/video/video-unpack-player.js"></script>
+  <script src="js/ui/video/video-unpack.js"></script>
+  <!-- 全部載入後啟動 -->
+  <script src="js/main.js"></script>
+</body>
+</html>

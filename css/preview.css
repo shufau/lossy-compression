@@ -1,0 +1,69 @@
+/*
+ * preview.css：上傳區、照片與影片的預覽、檢視按鈕、音量
+ */
+
+/* ---------- 工作區：左邊預覽、右邊設定 ---------- */
+.workspace { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 760px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+.stage { position: relative; border-radius: 8px; }
+.stage.dragging { outline: 4px solid var(--accent); outline-offset: 4px; }
+
+/* 還沒選檔案時的上傳區 */
+.drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(320px, 52vh, 520px);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  overflow: hidden;
+}
+.drop canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--field-art); }
+.drop-card {
+  position: relative;
+  border: 1px solid var(--line);
+  max-width: 430px;
+  padding: 24px 28px;
+  border-radius: 8px;
+  background: var(--page);
+  text-align: center;
+}
+.drop-card h2 { font-size: 21px; line-height: 1.3; }
+.drop-card p { margin: 6px 0 16px; color: var(--ink-soft); font-size: 15px; }
+.drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* 預覽：四個畫面的順序都是「按鈕、畫面、檔案資訊」 */
+.viewer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.viewer-bar > button { margin-left: auto; }
+.caption { margin-top: 8px; color: var(--accent); font-size: 14px; overflow-wrap: anywhere; }
+.frame { border: 1px solid var(--line); border-radius: 8px; text-align: center; overflow: hidden; }
+.canvas-stack { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
+.canvas-stack canvas, .frame > canvas, .video-pair video {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  margin: 0 auto;
+}
+/* 對照模式：兩張圖疊在同一個位置 */
+.comparing #photo-restored { position: absolute; inset: 0; width: 100%; height: 100%; }
+#photo-line { display: none; }
+.comparing #photo-line { display: block; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #ffffff; box-shadow: 0 0 0 1px #000000; pointer-events: none; }
+.view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.view-tabs button { min-height: 38px; padding: 4px 12px; font-size: 15px; }
+.view-tabs button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.divider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; font-size: 14px; }
+
+.sound-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.volume { display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
+.volume-value { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.video-pair { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.video-pair figure { margin: 0; }
+.video-pair figcaption { margin-bottom: 4px; font-weight: 700; }
+.video-pair:not(.both) figcaption { display: none; } /* 只看一支時，上方的按鈕已經寫了是哪一支 */
+.video-pair video { width: 100%; border-radius: 8px; background: #000000; }
+.player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 10px; }

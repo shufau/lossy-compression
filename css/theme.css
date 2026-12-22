@@ -1,0 +1,55 @@
+/*
+ * theme.css：深色與淺色主題的顏色
+ * 淺色以白色為底，深色以深灰色為底；灰色用在分隔線，
+ * 藍色用在按鈕、拖桿、上傳區與檔案資訊，橘紅色只留給「失真」。
+ * 想換配色只要改這個檔案；深色主題有兩段，數值要改成一樣。
+ */
+
+:root {
+  color-scheme: light;
+  --page: #ffffff;         /* 網頁與標題列的底色：白色、深灰色 */
+  --ink: #141414;          /* 主要文字 */
+  --ink-soft: #5a5a5a;     /* 次要文字 */
+  --line: #c4c4c4;         /* 灰色分隔線：所有區塊的外框與分隔 */
+  --accent: #1b3fd0;       /* 藍色輔色：拖桿、進度條、目前分頁、設定數字、檔案資訊 */
+  --button: #1b3fd0;       /* 主要按鈕 */
+  --button-hover: #1531a6; /* 滑鼠移到主要按鈕上 */
+  --on-button: #ffffff;    /* 主要按鈕上的文字 */
+  --field: #1b3fd0;        /* 還沒上傳檔案時的上傳區 */
+  --field-art: #a9bcff;    /* 上傳區的圖案 */
+  --loss: #c2380f;         /* 橘紅色：只用來標示失真與錯誤 */
+}
+
+/* 系統是深色，而且使用者沒有手動選淺色 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #1c1c1c;
+    --ink: #f0f0f0;
+    --ink-soft: #b4b4b4;
+    --line: #525252;
+    --accent: #8aa6ff;
+    --button: #3f60e0;
+    --button-hover: #5574ec;
+    --on-button: #ffffff;
+    --field: #1c36a3;
+    --field-art: #7f9bff;
+    --loss: #ff8a66;
+  }
+}
+
+/* 使用者手動選深色 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #1c1c1c;
+  --ink: #f0f0f0;
+  --ink-soft: #b4b4b4;
+  --line: #525252;
+  --accent: #8aa6ff;
+  --button: #3f60e0;
+  --button-hover: #5574ec;
+  --on-button: #ffffff;
+  --field: #1c36a3;
+  --field-art: #7f9bff;
+  --loss: #ff8a66;
+}

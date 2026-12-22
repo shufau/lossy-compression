@@ -1,0 +1,47 @@
+/*
+ * controls.css：設定欄、按鈕、拖桿、輸入欄位與狀態訊息
+ */
+
+/* ---------- 設定 ---------- */
+.settings { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; }
+.settings fieldset { display: grid; gap: 16px; margin: 0; padding: 0; border: 0; }
+.settings label { display: block; font-weight: 700; }
+.settings output { float: right; color: var(--accent); }
+.hint { color: var(--ink-soft); font-size: 14px; font-weight: 400; line-height: 1.5; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); }
+progress { width: 100%; height: 12px; accent-color: var(--accent); }
+
+button, .file-button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 26px;
+  cursor: pointer;
+}
+button:hover, .file-button:hover, select:hover, input[type="number"]:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
+.primary:hover { background: var(--button-hover); }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-input:focus-visible + .file-button { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.status { margin-top: 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.status.error { border-color: var(--loss); color: var(--loss); font-weight: 700; }

@@ -1,0 +1,88 @@
+/*
+ * results.css：結果方塊、原始檔案與壓縮後的對比、四個步驟
+ */
+
+/* ---------- 結果：一個數值一個方塊 ---------- */
+.results { margin-top: 32px; }
+.results h2, .steps-title { font-size: 22px; line-height: 1.3; }
+.results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.results-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+@media (min-width: 760px) {
+  /* 壓縮有 8 個數值、解壓縮有 4 個，都排成 4 欄 */
+  .results .boxes { grid-template-columns: repeat(4, 1fr); }
+}
+.boxes > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }
+.boxes dt { font-weight: 700; }
+.boxes dd { font-size: 28px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.boxes .loss { color: var(--loss); }
+.boxes .hint { margin-top: 2px; font-size: 14px; font-weight: 400; line-height: 1.5; }
+
+/* ---------- 原始檔案與壓縮後的對比（可收合） ---------- */
+.compare { border: 1px solid var(--line); border-radius: 8px; }
+.compare summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 20px; cursor: pointer; list-style: none; }
+.compare summary::-webkit-details-marker { display: none; }
+.compare summary::after { content: "展開"; color: var(--accent); font-weight: 700; }
+.compare[open] summary::after { content: "收合"; }
+.compare[open] summary { border-bottom: 1px solid var(--line); }
+
+/* 檔案大小長條：數值緊接在長條後方，所以最長的長條也要留 130px 給數值 */
+.size-bars { padding: 18px 20px 22px; border-bottom: 1px solid var(--line); }
+.size-bars .bar + p { margin-top: 12px; }
+.bar { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.bar i { flex: none; width: calc((100% - 130px) * var(--share, 0)); min-width: 3px; height: 24px; border-radius: 3px; background: var(--ink-soft); }
+.bar.after i { background: var(--accent); }
+.bar b { flex: none; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/*
+ * 左右兩欄。兩邊的格子等高，所以同一個項目會在同一條水平線上。
+ * 標題下的粗線和上方長條同色：灰色是原始檔案，藍色是壓縮後。
+ */
+.file-cards { display: grid; grid-template-columns: 1fr 1fr; }
+.file-cards section { display: flex; flex-direction: column; }
+.file-cards section + section { border-left: 1px solid var(--line); }
+.file-cards header { padding: 16px 20px 12px; border-bottom: 4px solid var(--ink-soft); }
+.file-cards .after-file header { border-bottom-color: var(--accent); }
+.file-cards h3 { font-size: 28px; line-height: 1.25; }
+.file-cards .after-file h3 { color: var(--accent); }
+.file-cards .file-name { min-height: 26px; overflow: hidden; color: var(--ink-soft); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.file-cards #photo-waiting, .file-cards #video-waiting { padding: 20px; font-size: 16px; }
+.file-cards dl { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+.file-cards dl > div { padding: 14px 20px 16px; border-top: 1px solid var(--line); }
+.file-cards dl > div:nth-child(-n+2) { border-top: 0; }
+.file-cards dl > div:nth-child(even) { border-left: 1px solid var(--line); }
+.file-cards dt { color: var(--ink-soft); font-size: 15px; }
+.file-cards dd { font-size: 25px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.file-cards small { display: block; color: var(--accent); font-size: 15px; font-weight: 400; line-height: 1.45; }
+@media (max-width: 900px) {
+  /* 空間不夠時，每一欄改成一排 */
+  .file-cards dl { grid-template-columns: 1fr; }
+  .file-cards dl > div:nth-child(2) { border-top: 1px solid var(--line); }
+  .file-cards dl > div:nth-child(even) { border-left: 0; }
+}
+
+/* ---------- 四個步驟 ---------- */
+.steps-title { margin-top: 36px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 14px; padding: 0; list-style: none; }
+.steps li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }
+.steps .lossy { border-color: var(--loss); }
+.steps h3 { font-size: 18px; line-height: 1.35; }
+.steps p { margin-top: 4px; font-size: 15px; }
+.steps .measured { margin-top: 10px; font-weight: 700; }
+.steps .lossy .measured, .steps .lossy h3 { color: var(--loss); }
+.steps .measured:empty { display: none; }
+
+.size-note { margin-top: 12px; }
+
+/* 手機 */
+@media (max-width: 600px) {
+  .boxes { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .boxes > div { padding: 12px; }
+  .boxes dd { font-size: 22px; }
+  .boxes .hint { font-size: 13px; }
+  .compare summary, .size-bars, .file-cards header, .file-cards dl > div { padding-left: 14px; padding-right: 14px; }
+  .bar i { width: calc((100% - 105px) * var(--share, 0)); }
+  .bar b { font-size: 18px; }
+  .file-cards h3 { font-size: 22px; }
+  .file-cards dd { font-size: 19px; }
+}
