@@ -4,7 +4,7 @@
 壓縮與解壓縮的演算法全部用 JavaScript 從頭寫起，沒有使用任何外部函式庫。
 影片的聲音會直接複製到壓縮後的檔案，不重新壓縮。
 
-**線上使用：** ` https://shufau.github.io/lossy-compression/`
+**線上使用：** https://shufau.github.io/lossy-compression/
 
 ![照片壓縮頁面，顯示左右對照、八個結果數值與檔案大小長條](docs/photo.png)
 
